@@ -29,6 +29,7 @@
     .wrapper {
       display: flex;
       justify-content: center;
+      padding-top: 20px; /* room for the WAF-to-gateway arrow above the diagram */
     }
 
     .main-container {
@@ -86,6 +87,7 @@
       left: 0;
       z-index: 999;
       pointer-events: none;
+      overflow: visible; /* the WAF-to-gateway arrow runs above the diagram and out to the gateway at its right edge */
     }
 
     .network-diagram {
@@ -278,7 +280,8 @@
           <path d="M520,260 V200 H465" stroke="orange" stroke-width="3" fill="none" marker-end="url(#arrowhead)" />
           <line x1="383" y1="312" x2="383" y2="372" stroke="orange" stroke-width="3"
                 marker-start="url(#arrowhead-up)" marker-end="url(#arrowhead-down)" />
-<path d="M577,115 H630 V190 H700" stroke="orange" stroke-width="3" fill="none" marker-end="url(#arrowhead-right)" />
+          <!-- The only connection to the Internet Gateway is from the WAF: traffic between the internet and the load balancers passes through the WAF -->
+          <path d="M387,-15 V-30 H753 V164" stroke="orange" stroke-width="3" fill="none" marker-end="url(#arrowhead)" />
         </svg>
 
         <div class="network-diagram">
