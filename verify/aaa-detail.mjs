@@ -20,8 +20,18 @@ export async function measure(p) {
     /* an open modal: a fixed layer over at least 90% of the window with a backing at least half opaque. The student sees only what is in it,
        so only its text is measured (text behind the backdrop is covered on purpose). Added 12 Dec 2026. */
     let modal = null, mz = -Infinity; for (const e of document.querySelectorAll('body *')) { const s = getComputedStyle(e); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
-      const r = e.getBoundingClientRect(); if (r.width * r.height < 0.9 * innerWidth * innerHeight) continue; const m = s.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0;
+      const r = e.getBoundingClientRect(); const vis = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)); if (vis < 0.9 * innerWidth * innerHeight) continue; /* the part on screen: a closed panel parked off-screen is no modal */ const m = s.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0;
       if (al < 0.5 && !/blur/.test(s.backdropFilter || '')) continue; const z = parseInt(s.zIndex) || 0; if (z >= mz) { mz = z; modal = e; } }
+    /* a <dialog> opened with showModal() sits in the top layer above everything, the page behind it inert under its ::backdrop: only the
+       dialog's text is measured. Added 13 Dec 2026 (PC Builder's results dimmed its Submit button to 4.69:1 behind a half-black backdrop). */
+    const dm = [...document.querySelectorAll('dialog')].find(d => d.matches(':modal')); if (dm) modal = dm;
+    /* a window-wide dimming backdrop (fixed, at least a quarter opaque, or blurring) stays over the whole page as it scrolls, so a line below
+       the window is under it too unless it sits in a layer stacked above it (the dialog). Added 13 Dec 2026 (RAID Troubleshooting's 40% overlay
+       behind a drive's log: on a phone the spares below the window were measured through it). */
+    let bd = null, bdz = -Infinity; for (const e of document.querySelectorAll('body *')) { const s = getComputedStyle(e); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+      const r = e.getBoundingClientRect(); if (Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) < 0.9 * innerWidth * innerHeight) continue;
+      const m = s.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0; if (al < 0.25 && !/blur/.test(s.backdropFilter || '')) continue; const z = parseInt(s.zIndex) || 0; if (z >= bdz) { bdz = z; bd = e; } }
+    const overBd = el => { if (bd.contains(el)) return true; for (let a = el; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.position !== 'static' && (parseInt(s.zIndex) || 0) > bdz) return true; } return false; };
     const sel = el => { const part = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''); return [el.parentElement && el.parentElement !== document.body ? part(el.parentElement) : '', part(el)].filter(Boolean).join(' > '); };
     while ((t = w.nextNode())) { if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el || el.closest('canvas,script,style,noscript,svg title')) continue; if (modal && !modal.contains(el)) continue;
       if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) continue;
@@ -30,6 +40,24 @@ export async function measure(p) {
         /* the text's own element counts as a scroller too: lines it has scrolled out of view are not painted there */
         for (let a = el; a; a = a.parentElement) { const s = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY)) { const c = a.getBoundingClientRect(); if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) { clipped = true; break; } l = Math.max(l, c.left); rr = Math.min(rr, c.right); tp = Math.max(tp, c.top); bt = Math.min(bt, c.bottom); } }
         if (clipped) continue;
+        /* off the page: a closed slide-out panel parked left of the window paints nothing there. Added 13 Dec 2026. */
+        if (b.right <= 0 || b.bottom + scrollY <= 0) continue;
+        /* covered: a point at the start, middle or end of the line hits something else that paints an opaque ground (a slide-out panel over
+           the page, a header drawn over a closed panel), or a window-wide backdrop (fixed, at least a quarter opaque, or blurring) that
+           dims the page behind a dialog. Only for lines inside the window as it stands at the top. Added 13 Dec 2026. */
+        { const cy = (b.top + b.bottom) / 2;
+          if (bd && cy >= innerHeight && !overBd(el)) continue;
+          const coverAt = cx => { if (!(cx > 0 && cy > 0 && cx < innerWidth && cy < innerHeight)) return null; const hit = document.elementFromPoint(cx, cy);
+            if (!hit || hit === el || el.contains(hit) || hit.contains(el)) return null;
+            for (let h = hit; h && !h.contains(el); h = h.parentElement) { const hs = getComputedStyle(h); const m = hs.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0;
+              const r2 = h.getBoundingClientRect(); const wide = hs.position === 'fixed' && Math.max(0, Math.min(r2.right, innerWidth) - Math.max(r2.left, 0)) * Math.max(0, Math.min(r2.bottom, innerHeight) - Math.max(r2.top, 0)) >= 0.9 * innerWidth * innerHeight;
+              if (al >= 0.5 || (hs.backgroundImage && hs.backgroundImage !== 'none') || /^(IMG|CANVAS|VIDEO|SVG)$/i.test(h.tagName) || (wide && (al >= 0.25 || /blur/.test(hs.backdropFilter || '')))) return r2; }
+            return null; };
+          /* covered in the middle: the line is hidden; covered only at one end (a panel over its start or its end): measure the part left showing */
+          if (coverAt((l + rr) / 2)) continue;
+          const cl = coverAt(l + 2); if (cl) l = Math.max(l, cl.right + 1);
+          const cr = coverAt(rr - 2); if (cr) rr = Math.min(rr, cr.left - 1);
+          if (rr - l < 6) continue; }
         const inSvg = !!el.closest('svg'); let col = cs.color;
         if (inSvg && /^rgba?\(/.test(cs.fill)) col = cs.fill;
         const tf = cs.webkitTextFillColor; if (!inSvg && tf && /^rgba?\(/.test(tf) && tf !== cs.color) col = tf;

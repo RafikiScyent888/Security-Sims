@@ -41,3 +41,11 @@ Sims (see that repo's CLAUDE.md for how each works and was calibrated): `aaa-det
 plants), `covers.mjs`, `wide.mjs` (since 13 December 2026 also text pushed off the LEFT edge at desk and phone, which no scrollbar can
 reach: calibrated on SSH Keys' footer fault), `csspairs.mjs`. Plus `vpcdrive.mjs`: VPC's Submit with every slot empty shows the
 results (the page as it was crashes: caught), a correct board scores 9/9, one wrong slot 8/9 with that slot marked wrong.
+
+- Since 13 December 2026 (found while doing Core 1 Sims): `aaa-detail.mjs` also skips text off the page and text covered by an opaque
+  layer or a dimming backdrop (measuring the uncovered part of a partly covered line), counts a layer as a modal only for its part on
+  screen (a closed side panel parked off screen took 90% of a phone and blanked the measurement), measures only a `<dialog>` opened with
+  `showModal()`, and counts a line below the window as under a window-wide dimming backdrop unless it sits in a layer above it.
+  `covers.mjs` also finds anything under the page's own layers pinned at the top (a sticky header, a fixed button) as the page opens.
+  Each was calibrated with planted faults (see Core-1-Sims' CLAUDE.md). Every page here passed the new versions on 13 December 2026
+  (all 11 pages, as they open and after every press).
