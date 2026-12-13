@@ -42,6 +42,11 @@ plants), `covers.mjs`, `wide.mjs` (since 13 December 2026 also text pushed off t
 reach: calibrated on SSH Keys' footer fault), `csspairs.mjs`. Plus `vpcdrive.mjs`: VPC's Submit with every slot empty shows the
 results (the page as it was crashes: caught), a correct board scores 9/9, one wrong slot 8/9 with that slot marked wrong.
 
+- `overlap.mjs` (13 December 2026, from the Core 2 Sims pass): no words hidden by the page's own layout as it opens, desk and phone,
+  the whole page a window at a time: a line drawn over by another part of the page in the normal flow, or running past the edge of a
+  box that hides its overflow and doesn't scroll (scrolled-out lines and ellipses don't count; it hit-tests what is painted, so an
+  overlay label that lets clicks through is not "hidden"). Calibrated on Core 2's live Email Analysis and Malware pages and two plants
+  (see Core-2-Sims' CLAUDE.md). Every page here passes it.
 - Since 13 December 2026 (found while doing Core 1 Sims): `aaa-detail.mjs` also skips text off the page and text covered by an opaque
   layer or a dimming backdrop (measuring the uncovered part of a partly covered line), counts a layer as a modal only for its part on
   screen (a closed side panel parked off screen took 90% of a phone and blanked the measurement), measures only a `<dialog>` opened with

@@ -14,6 +14,7 @@ for P in "${PS[@]}"; do
 done
 node verify/footcheck.mjs . "${PS[@]}" | grep -v "^ok" ; node verify/footcheck.mjs . "${PS[@]}" | grep -q "FOOTER FAILURES 0" || fail=1
 node verify/covers.mjs . index.html "${PS[@]}" | grep -v ": clear"; node verify/covers.mjs . index.html "${PS[@]}" | grep -q "COVERED 0" || fail=1
+out=$(node verify/overlap.mjs . index.html "${PS[@]}"); echo "$out" | grep -v ": clear"; echo "$out" | grep -q "HIDDEN BY LAYOUT 0" || fail=1
 out=$(node verify/wide.mjs . index.html "${PS[@]}"); echo "$out" | grep -v "+0px"; echo "$out" | grep -q "+[1-9]\|LEFT OF THE WINDOW" && fail=1
 out=$(node verify/vpcdrive.mjs .); echo "$out" | grep -v "^ok"; echo "$out" | grep -q "VPC DRIVE FAILURES 0" || fail=1
 echo "ALL CHECKS: $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail
