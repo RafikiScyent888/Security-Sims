@@ -146,12 +146,30 @@ footer{
   margin-top:32px;
 }
 </style>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026, as on the CySA+ Sims dashboard): every text run 7:1 on painted pixels (4.5:1 for large text). The tiles take the deep
+   shades the owner approved for the CySA+ quiz tiles on 31 October 2026, same hues; the header is a deep blue. */
+:root{--muted:#3e5366;--sky-deep:#0c4a6e}
+.hero{background:linear-gradient(135deg,#0b4a8c 0%,#0a3d73 100%)}
+.sub{color:#fff}
+.tile .tsub{opacity:1}
+.tile.lightning{background:linear-gradient(155deg,#170f33 0%,#2c2373 45%,#4b3fb0 100%)}
+.tile.fire{background:linear-gradient(155deg,#5c1408 0%,#7c2d12 45%,#973400 100%)}
+.tile.storm{background:linear-gradient(155deg,#182028 0%,#35434f 45%,#475569 100%)}
+.tile.sun{background:linear-gradient(155deg,#f0a92e 0%,#fbc54a 45%,#ffe27a 100%);color:#2a1600}
+.tile.sun .tsub,.tile.sun .badge{color:#2a1600}
+.tile.green{background:linear-gradient(155deg,#06331e 0%,#0f5a32 55%,#026329 100%)}
+.tile .badge{background:rgba(0,0,0,.38)}
+.tile.sun .badge{background:rgba(255,255,255,.55)}
+.tile .badge.completed,.tile.sun .badge.completed{background:#fff;color:#0f5a32}
+footer{color:var(--muted);font-size:13px;line-height:1.55;max-width:760px;margin-left:auto;margin-right:auto}
+</style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
     <h1>Security+ Simulation Lab</h1>
-    <p class="sub">Interactive, performance-based practice simulations (PBQs) covering CompTIA Security+ scenarios &mdash; incident response, malware analysis, network defense, and cloud/VPN security labs.</p>
+    <p class="sub">Interactive, performance-based practice simulations (PBQs) covering CompTIA Security+ (SY0-701) scenarios &mdash; incident response, malware analysis, network defense, and cloud/VPN security labs.</p>
   </div>
 
   <div class="disclaimer"><strong>Educational use only.</strong> This site is a self-study practice tool built from original simulation exercises. It is not affiliated with, endorsed by, or sponsored by CompTIA&reg;. CompTIA and Security+ are trademarks of CompTIA, Inc. Always confirm current exam content on comptia.org.</div>
@@ -182,7 +200,7 @@ footer{
     </ul>
   </div>
 
-  <footer>Security+ Simulation Lab &middot; For educational practice purposes only &middot; Not affiliated with CompTIA</footer>
+  <footer>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</footer>
 </div>
 
 <script>

@@ -389,6 +389,25 @@
 </style>
 <script src="sim-common.js"></script>
 <script>SimHub.bar("Infection Analysis PBQ", "index.html");</script>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+/* dark page: the muted grey and the green and red words lighter; the green Submit button deeper under its white lettering */
+:root{--muted:#e2e8f0;--good:#86efac;--bad:#fecaca;--warn:#fcd34d}
+.submit-btn{background:#1b5e20}
+.approach-btn{background:#1e3a8a}
+/* phone: the network diagram keeps its full width and scrolls sideways in its card (squeezed, the PCs overlapped and hid each other) */
+/* the eight PC boxes overlapped their neighbours by 8px even on a desk: a little narrower, they sit apart */
+.node:not(.fw):not(.cloud){width:118px}
+/* two columns only where the diagram column is wide enough to hold the PCs apart (was 1220px) */
+@media (max-width:1340px){.layout{grid-template-columns:1fr}}
+@media (max-width:900px){.card-body:has(> .diagram-wrap){overflow-x:auto}.diagram-wrap{min-width:820px}}
+</style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
 </head>
 <body>
 <div class="page">
@@ -776,5 +795,6 @@
 
   buildHostGrid();
 </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

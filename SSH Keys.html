@@ -245,6 +245,26 @@
   </style>
 <script src="sim-common.js"></script>
 <script>SimHub.bar("SSH Keys", "index.html");</script>
+<style id="aaa-contrast">
+/* AAA contrast (13 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+:root{--accent:#a8d4ff}
+.pill.good{color:#86efac}
+.pill.bad{color:#fecaca}
+.pill.warn{color:#fcd34d}
+/* a button that can't be pressed yet stays readable (it was faded to 45%): solid silver, dark lettering, a dashed edge */
+button:disabled,button:disabled:hover{opacity:1;background:#cbd5e1 !important;color:#0b1220;border:2px dashed #475569;transform:none}
+.card.locked{opacity:1}
+/* the page centres its one panel in a flex row; the footer takes a line of its own below it instead of sitting beside it */
+body{flex-wrap:wrap;align-content:center;row-gap:24px}
+/* phone: the page runs top to bottom, so the Easier reading button takes its own line above the title instead of floating over it */
+@media (max-width:700px){body{display:block}}
+</style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+.main-content > #cwp-footer{margin:0}
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -540,5 +560,6 @@
   setupDropTargets();
   init();
 </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>
