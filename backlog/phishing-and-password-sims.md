@@ -20,7 +20,7 @@ when the owner says build.
 
 The student is **the target**: it's their own inbox. The theme is gift card scams sent as if from the CEO and the executive staff.
 
-- **The inbox:** at least **six different phishing emails**, mixed with **real emails** from the same executives, so the student has to
+- **The inbox:** **eleven phishing emails** (six, plus the standing five), mixed with **six real emails** from the same executives, so the student has to
   hunt for the scams instead of flagging everything. Email only for now: no text messages or phone calls (the owner).
 - **Three steps for each email:**
   1. Mark it real or phishing.
@@ -32,7 +32,7 @@ The student is **the target**: it's their own inbox. The theme is gift card scam
 
 ## 2. Password policy enforcement
 
-- **Six lists of 24 passwords each.**
+- **Eleven lists of 24 passwords each** (six, plus the standing five).
 - **Graded against CompTIA's objectives**, the exam they are studying for, not NIST's newer guidance. The owner: "Password standards
   are to be done to the CompTIA objectives because that is the exam they are studying for."
 - **Graded with check boxes:** for each password the student ticks each rule it meets, so a password can meet every rule but one. The
@@ -50,10 +50,11 @@ The student is **the target**: it's their own inbox. The theme is gift card scam
 - A wrong pick goes red and stays red until solved or reset, marked by colour, an inset rule and words.
 - Every wrong option is a near miss.
 
-## Still to settle with the owner before building
+## Settled with the owner, 16 December 2026
 
-- **Phishing:** how many real emails sit beside the six phishing ones (recommended: six, so twelve in the inbox).
-- **The standing "five additional scenarios":** whether they come on top of the six phishing emails and the six password lists, or
-  are counted inside them.
-- **Password check boxes:** how a wrong tick shows and hints (recommended: it turns red and stays red, and the hints climb the usual
-  three rungs for that password).
+- **Phishing: six real emails** sit beside the phishing ones (the owner: "Six real emails works").
+- **The standing five additional scenarios come on top:** eleven phishing emails (six plus five) and eleven password lists of 24
+  (six plus five). The owner: "Yes add an additional 5 on top of the first one. It is doubling as hands of experience for the
+  students."
+- **A wrong check box** turns red and stays red until solved or reset, and **explains why it is wrong**. The usual three rungs of
+  hints apply for that password. The owner: "Yes to the wrong check box with an explaination of why it is wrong as well."
