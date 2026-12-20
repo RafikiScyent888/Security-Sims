@@ -16,6 +16,11 @@ const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).j
 
 export async function measure(p) {
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(80);
+  /* a full-page capture puts every scroll box back at its start (Chromium), so text measured with a box scrolled was matched against
+     the ground of a different picture: the boxes go back to their start first, as the capture will put them. Added 20 Dec 2026 (the
+     phishing inbox scrolled to a focused email read 1.00:1 where no student sees anything wrong). */
+  await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) if (e.scrollTop || e.scrollLeft) { const s = getComputedStyle(e);
+    if (/(auto|scroll|hidden)/.test(s.overflowX + s.overflowY)) { e.scrollTop = 0; e.scrollLeft = 0; } } }); await p.waitForTimeout(40);
   const runs = await p.evaluate(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
     /* an open modal: a fixed layer over at least 90% of the window with a backing at least half opaque. The student sees only what is in it,
        so only its text is measured (text behind the backdrop is covered on purpose). Added 12 Dec 2026. */

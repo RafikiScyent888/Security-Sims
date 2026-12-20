@@ -8,3 +8,5 @@ SSH Keys.html
 Site-to-Site VPN.html
 VPC Architecture.html
 firewall-acl-pbq.html
+phishing-emails.html
+password-policy.html

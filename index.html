@@ -169,7 +169,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.55;max-width:760px;margin
 <div class="wrap">
   <div class="hero">
     <h1>Security+ Simulation Lab</h1>
-    <p class="sub">Interactive, performance-based practice simulations (PBQs) covering CompTIA Security+ (SY0-701) scenarios &mdash; incident response, malware analysis, network defense, and cloud/VPN security labs.</p>
+    <p class="sub">Interactive, performance-based practice simulations (PBQs) covering CompTIA Security+ (SY0-701) scenarios &mdash; incident response, malware analysis, network defense, cloud/VPN security, phishing and password policy labs.</p>
   </div>
 
   <div class="disclaimer"><strong>Educational use only.</strong> This site is a self-study practice tool built from original simulation exercises. It is not affiliated with, endorsed by, or sponsored by CompTIA&reg;. CompTIA and Security+ are trademarks of CompTIA, Inc. Always confirm current exam content on comptia.org.</div>
@@ -178,7 +178,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.55;max-width:760px;margin
     <div class="progress-row">
       <span class="progress-label">Your progress</span>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <span class="progress-count" id="progressCount">0 of 10 completed</span>
+      <span class="progress-count" id="progressCount">0 of 12 completed</span>
       <button class="reset-btn" id="resetBtn">Reset progress</button>
     </div>
   </div>
@@ -215,6 +215,8 @@ const SIMS = [
   { id:"site-to-site-vpn", href:"Site-to-Site VPN.html", theme:"storm", icon:"🔐", title:"Site-to-Site VPN", sub:"Configure a site-to-site VPN tunnel" },
   { id:"vpc-architecture", href:"VPC Architecture.html", theme:"sun", icon:"☁️", title:"VPC Architecture", sub:"Design a secure cloud VPC architecture" },
   { id:"firewall-acl-pbq", href:"firewall-acl-pbq.html", theme:"green", icon:"🧱", title:"Firewall ACL PBQ", sub:"Analyze and correct firewall ACL rules" },
+  { id:"phishing-emails", href:"phishing-emails.html", theme:"lightning", icon:"🎣", title:"Identify the Phishing Emails", sub:"Find the gift card scams sent as your executives" },
+  { id:"password-policy", href:"password-policy.html", theme:"fire", icon:"📋", title:"Password Policy Enforcement", sub:"Check passwords against the policy, rule by rule" },
 ];
 
 const KEY = "simhub_progress_securitysims";

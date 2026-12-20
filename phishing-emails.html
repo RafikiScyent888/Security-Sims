@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identify the Phishing Emails - Security+ (SY0-701) Simulation</title>
+<script src="cwp-easier-reading.js"></script>
+<style>
+/* Identify the Phishing Emails (December 2026). Royal palette on a light page: navy and royal blue, purple for what can be clicked,
+   green for right, red for wrong, silver for what isn't open yet. Every text colour is 7:1 or better on the ground it sits on. */
+:root{
+  --bg:#eef1f7; --card:#ffffff; --ink:#0f172a; --muted:#334155; --line:#94a3b8;
+  --navy:#12266b; --royal:#1e3a8a; --purple:#4c1d95; --purple-bg:#ede9fe;
+  --green:#0f4221; --green-bg:#e3f4e8; --red:#7f1111; --red-bg:#fdeaea; --blue-bg:#e0e7ff;
+  --silver:#e5e7eb; --flag-bg:#fef3c7; --flag-ink:#5c2d00; --focus:#fde047;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,"Segoe UI",system-ui,sans-serif}
+a{color:var(--royal)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 5px var(--navy)}
+.top{background:var(--navy);color:#fff;padding:18px 16px 16px}
+.top h1{margin:0 auto;max-width:1240px;font-size:26px;line-height:1.25}
+.top p{margin:6px auto 0;max-width:1240px;color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+h2{font-size:19px;margin:0 0 8px;color:var(--navy)}
+h3{font-size:17px;margin:0 0 6px;color:var(--navy)}
+.brief summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:18px}
+.brief ul{margin:8px 0 0;padding-left:22px}
+.brief li{margin:4px 0}
+.brief .note{color:var(--muted);margin:10px 0 0}
+code,.mono{font-family:ui-monospace,"DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;font-size:.95em}
+.status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.status p{margin:0;font-weight:700}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:9px 14px;cursor:pointer;border:2px solid var(--royal);background:var(--royal);color:#fff;min-height:44px}
+.btn:hover{background:var(--navy);border-color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--royal)}
+.btn.ghost:hover{background:var(--blue-bg);color:var(--navy)}
+.mail{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:14px;align-items:start}
+.inbox{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.inbox h2{padding:10px 14px;margin:0;border-bottom:1px solid var(--line)}
+.inbox ol{list-style:none;margin:0;padding:0;max-height:700px;overflow:auto}   /* a fixed height: one tied to the window changed size whenever the window did */
+.inbox li{border-bottom:1px solid var(--silver)}
+.item{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:0;padding:10px 14px;cursor:pointer}
+.item:hover{background:var(--blue-bg)}
+.item[aria-current="true"]{background:var(--blue-bg);box-shadow:inset 5px 0 0 var(--royal)}
+.item .who{display:block;font-weight:700}
+.item .subj{display:block}
+.item .when{display:block;color:var(--muted);font-size:14px}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;margin-top:4px;border:1px solid}
+.chip.new{background:#fff;color:var(--muted);border-color:var(--muted)}
+.chip.prog{background:var(--flag-bg);color:var(--flag-ink);border-color:var(--flag-ink)}
+.chip.done-phish{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.chip.done-real{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.reader{min-width:0;overflow-wrap:anywhere}   /* an email address too long for a phone wraps instead of running past the card */
+.summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0 0 10px}
+.summary dt{font-weight:700;color:var(--muted)}
+.summary dd{margin:0;overflow-wrap:anywhere}
+.hdrbtn{margin:4px 0 10px}
+pre.hdrs{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px;
+  font-family:ui-monospace,"DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;font-size:14px;line-height:1.7;color:var(--ink)}
+pre.hdrs .field{font-weight:700;color:var(--navy)}
+.body{border-top:1px solid var(--silver);padding-top:10px}
+.body p{margin:0 0 10px}
+/* a spot: plain text until step 2; then something to click, with a dotted purple underline */
+.spot.live{cursor:pointer;text-decoration:underline dotted var(--purple) 2px;text-underline-offset:4px;border-radius:4px}
+.spot.live:hover{background:var(--purple-bg)}
+.spot.flag{background:var(--flag-bg);color:var(--flag-ink);text-decoration:underline solid var(--flag-ink) 2px}
+.spot.found{background:var(--green-bg);color:var(--green);border:2px solid var(--green);text-decoration:none}
+.spot.fair{background:var(--blue-bg);color:var(--navy);border:2px solid var(--royal);text-decoration:none}
+.spot.ruled{background:var(--red-bg);color:var(--red);border:2px dashed var(--red);text-decoration:line-through}
+/* the marks are borders inside the spot's own box (an outline spilled onto the label beside it) */
+.spot{border:2px solid transparent;padding:0 1px}
+.mk{display:inline-block;font-family:Arial,"Segoe UI",sans-serif;font-size:13px;font-weight:700;border-radius:999px;padding:0 8px;margin:0 4px;border:1px solid;
+  vertical-align:baseline;white-space:nowrap;text-decoration:none}
+.mk.flag{background:var(--flag-bg);color:var(--flag-ink);border-color:var(--flag-ink)}
+.mk.found{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.mk.fair{background:var(--blue-bg);color:var(--navy);border-color:var(--royal)}
+.mk.ruled{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.steps{margin-top:14px}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#fff}
+.step.locked{background:var(--silver);border:2px dashed #475569;color:#1f2937}
+.step.solved{border:2px solid var(--green);box-shadow:inset 6px 0 0 var(--green)}
+.step h3 .tag{font-size:14px;font-weight:700;margin-left:8px}
+.step.solved h3 .tag{color:var(--green)}
+.step.locked h3,.step.locked p{color:#1f2937}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.choice{font:inherit;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--royal);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}
+.choice:hover{background:var(--blue-bg)}
+.choice.right{background:var(--green-bg);color:var(--green);border-color:var(--green);box-shadow:inset 6px 0 0 var(--green)}
+.choice.ruled{background:var(--red-bg);color:var(--red);border:2px dashed var(--red);box-shadow:inset 6px 0 0 var(--red);cursor:default}
+.choice.struck{background:var(--silver);color:#1f2937;border:2px dashed #475569;box-shadow:inset 6px 0 0 #475569;cursor:default}
+.choice .why{display:block;font-size:15px;margin-top:4px}
+/* a choice that closed when its step was solved: solid silver with a dashed edge, its words dark and readable (never faded) */
+.choice[aria-disabled="true"]:not(.right):not(.ruled):not(.struck),.choice[aria-disabled="true"]:not(.right):not(.ruled):not(.struck):hover{background:var(--silver);color:#1f2937;border:2px dashed #475569;cursor:default}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts .choice{width:100%}
+.msg{margin:8px 0 0;font-weight:700}
+.msg.bad{color:var(--red)}
+.msg.good{color:var(--green)}
+.fb{margin:8px 0 0;padding-left:20px}
+.fb li{margin:4px 0}
+.fb li.found{color:var(--green)}
+.fb li.fair{color:var(--navy)}
+.fb li.ruled{color:var(--red)}
+.hint{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple)}
+.hint p{margin:4px 0;color:var(--purple)}
+.lesson{border:2px solid var(--green);background:var(--green-bg);color:var(--green);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.lesson.phish{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.lesson h3,.lesson p,.lesson li{color:inherit}
+.lesson ul{margin:6px 0 0;padding-left:20px}
+.done-all{border:2px solid var(--green);background:var(--green-bg);color:var(--green)}
+.done-all h2,.done-all p{color:var(--green)}
+.back{display:none}
+@media (max-width:860px){
+  .mail{grid-template-columns:minmax(0,1fr)}
+  .inbox ol{max-height:none}
+  .back{display:inline-block;margin:0 0 10px}
+  .top h1{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Identify the Phishing Emails</h1>
+  <p>Security+ (SY0-701) simulation: gift card scams sent in the names of your company's executives.</p>
+</header>
+<main class="wrap">
+  <section class="card brief" aria-labelledby="briefTitle">
+    <details open>
+      <summary id="briefTitle">Your brief: read it first</summary>
+      <p>You are <strong>Jordan Avery</strong>, the office coordinator at <strong>Larkspur Freight Co.</strong> You handle office purchasing, so
+        executives' names fill your inbox all day. Seventeen emails arrived this week. Some are gift card scams; some are real.</p>
+      <ul>
+        <li><strong>Our email domain</strong> is <code>larkspurfreight.example</code>. Every employee's address ends exactly in
+          <code>@larkspurfreight.example</code>.</li>
+        <li><strong>Executives:</strong> Diane Okafor (CEO), Marcus Bell (CFO), Priya Raman (COO) and Thomas Greer (VP, Human Resources).
+          Elena Ruiz is Diane's executive assistant.</li>
+        <li><strong>This week</strong> Diane is at the Denver distribution center, Tuesday to Thursday.</li>
+        <li><strong>Purchasing policy:</strong> every purchase needs a purchase order in the Purchasing portal. Staff never buy gift cards
+          for executives, and nobody sends gift card codes by email.</li>
+        <li><strong>HR</strong> gives staff their holiday gift cards through the Benefits portal (<code>benefits.larkspurfreight.example</code>).</li>
+        <li><strong>Our mail system:</strong> our outgoing servers are <code>mail-out1</code> and <code>mail-out2.larkspurfreight.example</code>
+          (198.51.100.20 and 198.51.100.21). Staff send from Larkspur's network, <code>198.51.100.0/24</code>, which includes the VPN. We sign
+          our mail with DKIM as <code>larkspurfreight.example</code>. PeopleHub, our HR platform, sends HR mail for us and signs it with our
+          DKIM key. Our DMARC policy is still monitoring only (<code>p=none</code>): mail that fails DMARC is marked, not blocked.</li>
+        <li><strong>Suspicious email:</strong> use the <strong>Report Phishing</strong> button; it sends the message with its headers to the
+          security team. Check an unusual request by calling the person on the number in the company directory, never a number in the email.</li>
+      </ul>
+      <p class="note">Everyone here is made up. Every domain ends in <code>.example</code>, which is reserved for examples and can never belong to
+        a real company.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <p>Open each email and work through three steps. <strong>Step 1:</strong> is it real or phishing? <strong>Step 2:</strong> click every
+      warning sign, in the email and in its full headers (the From, the Reply-To, the SPF, DKIM and DMARC results), then check them. A real
+      email has none. <strong>Step 3:</strong> choose what you do next. A wrong pick turns red and stays red until you solve the step or reset
+      it. You have as many tries as you need, and hints start after your third try.</p>
+    <div class="status">
+      <p id="count" aria-live="polite">Sorted: 0 of 17</p>
+      <button class="btn ghost" id="resetAll" type="button">Start the whole inbox again</button>
+    </div>
+  </section>
+
+  <section class="card done-all" id="doneAll" hidden>
+    <h2>Inbox sorted</h2>
+    <p>All 17 emails: 11 gift card scams and 6 real messages. Every warning sign found, every next step right.</p>
+  </section>
+
+  <div class="mail">
+    <nav class="inbox" aria-labelledby="inboxTitle">
+      <h2 id="inboxTitle">Inbox</h2>
+      <ol id="list"></ol>
+    </nav>
+    <section class="card reader" id="reader" aria-labelledby="readerTitle" tabindex="-1"></section>
+  </div>
+</main>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
+<script src="sim-common.js"></script>
+<script>SimHub.init("phishing-emails", "Identify the Phishing Emails", "index.html");</script>
+<script src="data/phishing-emails.js"></script>
+<script>
+(function () {
+  "use strict";
+  var EMAILS = window.PHISH_EMAILS.slice().sort(function (a, b) { return a.when < b.when ? 1 : -1; });   // newest first, as a mail client shows
+  var KEY = "secsims:phishing-emails:v1";
+  var SUMMARY = ["from", "to", "subject", "date"];
+  var GENERIC = {
+    to: ["no", "Sent to you (or the all-staff list). Scammers write to real staff addresses too, so who it was sent to proves nothing."],
+    date: ["no", "Sent during the working week; the time on its own isn't a warning sign here."],
+    subject: ["no", "The subject line on its own isn't a warning sign here."],
+    messageId: ["no", "The Message-ID is a label the sending server gives every email; on its own it doesn't show who wrote it."],
+    body: ["no", "Ordinary wording: nothing in this line is a warning sign."]
+  };
+  var HINT2 = {
+    phish: ["Start with who it's really from: read the address after the name, then open the full headers.",
+            "A real Larkspur message comes from @larkspurfreight.example, through our own servers, and passes SPF, DKIM and DMARC for our domain. Scammers add pressure, secrecy, reasons you can't call, and gift cards."],
+    real: ["Check it the same way as the others: the address, the full headers, and what it asks you to do.",
+           "A message from our domain, sent through our own servers, passing SPF, DKIM and DMARC for larkspurfreight.example and asking for normal work through a company system has no warning signs, even if it's urgent."]
+  };
+  var HINT3 = {
+    phish: ["Read the brief's last point: what does Larkspur tell you to do with a suspicious email?",
+            "Anything that reaches the sender helps the scammer. The safe move gets the original message, with its headers, to the people who can block it."],
+    real: ["This one passed your checks. What does the email itself ask you to do, and through which system?",
+           "A genuine request is handled the normal way, through the company's own systems. Reporting or second-guessing it costs the security team time."]
+  };
+
+  /* ---------- state ---------- */
+  var store = load();
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.emails) return s; } catch (e) {} return { cur: null, emails: {} }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function fresh() { return { opened: false, hdr: false, s1: { ruled: [], done: false }, s2: { flag: [], found: [], fair: [], ruled: [], none: false, done: false },
+                              s3: { ruled: [], done: false }, att: { 1: 0, 2: 0, 3: 0 } }; }
+  function st(id) { if (!store.emails[id]) store.emails[id] = fresh(); return store.emails[id]; }
+  function solved(id) { var s = store.emails[id]; return !!(s && s.s3.done); }
+
+  /* ---------- the spots of an email ---------- */
+  function spotsOf(e) {
+    var map = {}, k;
+    for (k in GENERIC) if (k !== "body") map[k] = GENERIC[k];
+    e.headers.forEach(function (h) { if (!map[h[0]]) map[h[0]] = ["no", "Nothing in this line is a warning sign here."]; });
+    for (k in e.spots) map[k] = e.spots[k];
+    e.body.forEach(function (para, p) { para.forEach(function (s, i) { map["b" + p + "_" + i] = [s[0], s[2] || GENERIC.body[1]]; }); });
+    return map;
+  }
+  function textOf(e, id) {
+    if (id === "from") return e.fromName + " <" + e.fromAddr + ">";
+    if (id === "to") return e.to;
+    if (id === "subject") return e.subject;
+    if (id === "date") return e.shown;
+    var m = /^b(\d+)_(\d+)$/.exec(id); if (m) return e.body[+m[1]][+m[2]][1];
+    for (var i = 0; i < e.headers.length; i++) if (e.headers[i][0] === id) return (e.headers[i][1] ? e.headers[i][1] + ": " : "") + e.headers[i][2];
+    return id;
+  }
+  function signsOf(e) { var m = spotsOf(e), out = []; for (var k in m) if (m[k][0] === "sign") out.push(k); return out; }
+  function areaOf(id) { return /^b\d/.test(id) ? "message" : SUMMARY.indexOf(id) >= 0 ? "top" : "headers"; }
+
+  /* the six next steps in a fixed order of their own for each email (not always the right one first) */
+  function order(e) {
+    var seed = 0; for (var i = 0; i < e.id.length; i++) seed = (seed * 31 + e.id.charCodeAt(i)) >>> 0;
+    var idx = e.options.map(function (_, i) { return i; });
+    for (var j = idx.length - 1; j > 0; j--) { seed = (seed * 1103515245 + 12345) >>> 0; var r = seed % (j + 1); var t = idx[j]; idx[j] = idx[r]; idx[r] = t; }
+    return idx;
+  }
+
+  /* ---------- small DOM helper ---------- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag), k;
+    for (k in (attrs || {})) { if (k === "text") n.textContent = attrs[k]; else if (k === "cls") n.className = attrs[k]; else if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  /* ---------- the inbox list ---------- */
+  function drawList() {
+    var ol = document.getElementById("list"); ol.innerHTML = "";
+    EMAILS.forEach(function (e, i) {
+      var s = store.emails[e.id], chip;
+      if (s && s.s3.done) chip = el("span", { cls: "chip " + (e.kind === "phish" ? "done-phish" : "done-real"), text: e.kind === "phish" ? "\u2713 Sorted: phishing" : "\u2713 Sorted: real" });
+      else if (s && s.opened) chip = el("span", { cls: "chip prog", text: "In progress" });
+      else chip = el("span", { cls: "chip new", text: "Not opened" });
+      var b = el("button", { cls: "item", type: "button", "data-id": e.id, "aria-current": store.cur === e.id ? "true" : "false" }, [
+        el("span", { cls: "who", text: e.fromName }), el("span", { cls: "subj", text: e.subject }), el("span", { cls: "when", text: e.shown }), chip]);
+      b.addEventListener("click", function () { open(e.id, true); });
+      ol.appendChild(el("li", {}, [b]));
+    });
+    var n = EMAILS.filter(function (e) { return solved(e.id); }).length;
+    document.getElementById("count").textContent = "Sorted: " + n + " of " + EMAILS.length;
+    var all = n === EMAILS.length;
+    document.getElementById("doneAll").hidden = !all;
+    if (all && window.SimHub) SimHub.markComplete("phishing-emails");
+  }
+
+  /* ---------- one email ---------- */
+  function open(id, scroll) {
+    store.cur = id; var s = st(id); s.opened = true; save();
+    drawList(); drawReader();
+    if (scroll && window.matchMedia("(max-width:860px)").matches) { var r = document.getElementById("reader"); r.scrollIntoView(); r.focus({ preventScroll: true }); }
+  }
+  function cur() { for (var i = 0; i < EMAILS.length; i++) if (EMAILS[i].id === store.cur) return EMAILS[i]; return null; }
+
+  function spotEl(e, id, text, live) {
+    var s = st(e.id), sp = el("span", { cls: "spot", "data-spot": id, text: text });
+    var cls = s.s2.found.indexOf(id) >= 0 ? "found" : s.s2.fair.indexOf(id) >= 0 ? "fair" : s.s2.ruled.indexOf(id) >= 0 ? "ruled" : s.s2.flag.indexOf(id) >= 0 ? "flag" : "";
+    var frag = document.createDocumentFragment();
+    if (live && !cls.match(/found|fair|ruled/)) {
+      sp.classList.add("live"); sp.setAttribute("role", "button"); sp.setAttribute("tabindex", "0");
+      sp.setAttribute("aria-pressed", cls === "flag" ? "true" : "false");
+      sp.addEventListener("click", function () { toggle(e, id); });
+      sp.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(e, id); } });
+    }
+    if (cls) sp.classList.add(cls);
+    frag.appendChild(sp);
+    var mk = { flag: "\u2691 flagged", found: "\u2713 warning sign", fair: "\u2713 fair point", ruled: "\u2717 not a warning sign" }[cls];
+    if (mk) frag.appendChild(el("span", { cls: "mk " + cls, text: mk }));
+    return frag;
+  }
+
+  function drawReader() {
+    var r = document.getElementById("reader"); r.innerHTML = "";
+    var e = cur();
+    if (!e) { r.appendChild(el("h2", { id: "readerTitle", text: "Choose an email" })); r.appendChild(el("p", { text: "Pick an email from the inbox to read it and start sorting." })); return; }
+    var s = st(e.id), live = s.s1.done && !s.s2.done;
+    var back = el("a", { cls: "back", href: "#inboxTitle", text: "\u2191 Back to the inbox" });
+    r.appendChild(back);
+    r.appendChild(el("h2", { id: "readerTitle", text: e.subject }));
+    var dl = el("dl", { cls: "summary" });
+    [["From", "from"], ["To", "to"], ["Subject", "subject"], ["Date", "date"]].forEach(function (f) {
+      dl.appendChild(el("dt", { text: f[0] })); var dd = el("dd"); dd.appendChild(spotEl(e, f[1], textOf(e, f[1]), live)); dl.appendChild(dd);
+    });
+    r.appendChild(dl);
+    var hb = el("button", { cls: "btn ghost hdrbtn", type: "button", "aria-expanded": s.hdr ? "true" : "false", "aria-controls": "hdrs",
+                            text: s.hdr ? "Hide the full headers" : "Show the full headers" });
+    hb.addEventListener("click", function () { s.hdr = !s.hdr; save(); drawReader(); var b = document.querySelector(".hdrbtn"); if (b) b.focus(); });
+    r.appendChild(hb);
+    if (s.hdr) {
+      var pre = el("pre", { cls: "hdrs", id: "hdrs", "aria-label": "Full message headers" });
+      e.headers.forEach(function (h) {
+        var val = h[2] === null ? textOf(e, h[0]) : h[2];
+        if (h[1]) { pre.appendChild(el("span", { cls: "field", text: h[1] + ": " })); }
+        else pre.appendChild(document.createTextNode("    "));
+        pre.appendChild(spotEl(e, h[0], val, live));
+        pre.appendChild(document.createTextNode("\n"));
+      });
+      r.appendChild(pre);
+    }
+    var body = el("div", { cls: "body", "aria-label": "Message" });
+    e.body.forEach(function (para, p) {
+      var P = el("p");
+      para.forEach(function (sn, i) { if (i) P.appendChild(document.createTextNode(" ")); P.appendChild(spotEl(e, "b" + p + "_" + i, sn[1], live)); });
+      body.appendChild(P);
+    });
+    r.appendChild(body);
+    r.appendChild(drawSteps(e));
+  }
+
+  function hintBox(att, rungs, extra) {
+    if (att < 3) return null;
+    var box = el("div", { cls: "hint", role: "note" }, [el("p", { text: "Hint: " + rungs[0] })]);
+    if (att >= 4) box.appendChild(el("p", { text: rungs[1] }));
+    if (att >= 5 && extra) box.appendChild(el("p", { text: extra }));
+    return box;
+  }
+
+  function drawSteps(e) {
+    var s = st(e.id), wrap = el("div", { cls: "steps" });
+    var signs = signsOf(e), map = spotsOf(e);
+    if (s.s3.done) {
+      var L = el("section", { cls: "lesson" + (e.kind === "phish" ? " phish" : "") }, [
+        el("h3", { text: e.kind === "phish" ? "Sorted: phishing. What gave it away" : "Sorted: real. Why it's genuine" }),
+        el("p", { text: e.lesson })]);
+      if (signs.length) { var ul = el("ul"); signs.forEach(function (id) { ul.appendChild(el("li", { text: map[id][1] })); }); L.appendChild(ul); }
+      wrap.appendChild(L);
+    }
+    /* step 1 */
+    var s1 = el("section", { cls: "step" + (s.s1.done ? " solved" : "") }, [el("h3", {}, ["Step 1: Is this email real or phishing?",
+      s.s1.done ? el("span", { cls: "tag", text: "\u2713 Right" }) : null])]);
+    var row = el("div", { cls: "row" });
+    [["real", "It's real"], ["phish", "It's phishing"]].forEach(function (c) {
+      var isR = s.s1.ruled.indexOf(c[0]) >= 0, right = s.s1.done && c[0] === e.kind;
+      var b = el("button", { cls: "choice" + (isR ? " ruled" : "") + (right ? " right" : ""), type: "button" }, [
+        (right ? "\u2713 " : isR ? "\u2717 " : "") + c[1] + (isR ? " (ruled out)" : "")]);
+      if (isR || s.s1.done) b.setAttribute("aria-disabled", "true");
+      b.addEventListener("click", function () {
+        if (s.s1.done || isR) return;
+        if (c[0] === e.kind) { s.s1.done = true; } else { s.s1.ruled.push(c[0]); s.att[1]++; }
+        save(); drawList(); drawReader(); focusStep(s.s1.done ? 2 : 1);
+      });
+      row.appendChild(b);
+    });
+    s1.appendChild(row);
+    if (s.s1.ruled.length && !s.s1.done) s1.appendChild(el("p", { cls: "msg bad", text: "Not this one. Look again at the address, the headers and what it asks for." }));
+    wrap.appendChild(s1);
+
+    /* step 2 */
+    var s2 = el("section", { cls: "step" + (!s.s1.done ? " locked" : s.s2.done ? " solved" : ""), id: "step2" }, [el("h3", {}, [
+      "Step 2: Click every warning sign", s.s2.done ? el("span", { cls: "tag", text: "\u2713 Right" }) : null])]);
+    if (!s.s1.done) s2.appendChild(el("p", { text: "This step opens when step 1 is right." }));
+    else {
+      if (!s.s2.done) {
+        s2.appendChild(el("p", { text: "Click each part of the email that is a warning sign: in the summary at the top, the full headers (open them with the button above) and the message itself. Click again to unflag. Then check. If there are none, say so." }));
+        var r2 = el("div", { cls: "row" });
+        var cb = el("button", { cls: "btn", type: "button", text: "Check my flags (" + s.s2.flag.length + ")" });
+        cb.addEventListener("click", function () { checkFlags(e); });
+        var nb = el("button", { cls: "choice" + (s.s2.none ? " ruled" : ""), type: "button" }, [(s.s2.none ? "\u2717 " : "") + "There are no warning signs" + (s.s2.none ? " (ruled out)" : "")]);
+        if (s.s2.none) nb.setAttribute("aria-disabled", "true");
+        nb.addEventListener("click", function () { noSigns(e); });
+        r2.appendChild(cb); r2.appendChild(nb); s2.appendChild(r2);
+      }
+      if (!s.s2.done && s.s2.empty && !s.s2.flag.length) s2.appendChild(el("p", { cls: "msg bad", text: "Nothing is flagged yet. Click the parts you think are warning signs first, or choose “There are no warning signs”." }));
+      var found = s.s2.found.length, total = signs.length;
+      if (!s.s2.done && (s.att[2] > 0)) {
+        var miss = total - found;
+        s2.appendChild(el("p", { cls: "msg bad", text: total ? "You've found " + found + " of " + total + " warning signs. Keep looking." + (s.s2.ruled.length ? " Your red picks aren't warning signs." : "")
+                                                         : "This email has no warning signs. Your red picks explain why each one isn't." }));
+      }
+      if (s.s2.done) s2.appendChild(el("p", { cls: "msg good", text: total ? "All " + total + " warning signs found." : "Right: no warning signs. It's genuine." }));
+      var marked = s.s2.found.concat(s.s2.fair, s.s2.ruled);
+      if (marked.length) {
+        var ul = el("ul", { cls: "fb" });
+        marked.forEach(function (id) {
+          var kind = s.s2.found.indexOf(id) >= 0 ? "found" : s.s2.fair.indexOf(id) >= 0 ? "fair" : "ruled";
+          var lead = { found: "\u2713 Warning sign: ", fair: "\u2713 Fair point: ", ruled: "\u2717 Not a warning sign: " }[kind];
+          var t = textOf(e, id); if (t.length > 70) t = t.slice(0, 67) + "...";
+          ul.appendChild(el("li", { cls: kind }, [el("strong", { text: lead }), "\u201C" + t + "\u201D", el("br"), map[id][1]]));
+        });
+        s2.appendChild(ul);
+      }
+      if (!s.s2.done) {
+        var missing = signs.filter(function (id) { return s.s2.found.indexOf(id) < 0; });
+        var c = { top: 0, headers: 0, message: 0 }; missing.forEach(function (id) { c[areaOf(id)]++; });
+        var parts = []; if (c.top) parts.push(c.top + " in the summary at the top"); if (c.headers) parts.push(c.headers + " in the full headers"); if (c.message) parts.push(c.message + " in the message itself");
+        var extra = missing.length ? "Still to find: " + parts.join(", ") + "."
+                                    : "Go down the header lines one at a time against the brief: is any server, address or domain not ours? Then read what the message asks you to do, and through which system. Your answer to both decides which button fits.";
+        var hb2 = hintBox(s.att[2], e.hint2 || HINT2[e.kind], extra); if (hb2) s2.appendChild(hb2);
+      }
+    }
+    wrap.appendChild(s2);
+
+    /* step 3 */
+    var s3 = el("section", { cls: "step" + (!s.s2.done ? " locked" : s.s3.done ? " solved" : ""), id: "step3" }, [el("h3", {}, [
+      "Step 3: What do you do next?", s.s3.done ? el("span", { cls: "tag", text: "\u2713 Right" }) : null])]);
+    if (!s.s2.done) s3.appendChild(el("p", { text: "This step opens when step 2 is right." }));
+    else {
+      var rung3 = s.att[3] >= 5 && !s.s3.done;
+      var ord = order(e), alive = ord.filter(function (i) { return s.s3.ruled.indexOf(i) < 0; });
+      var keep = null;   /* at the last rung, one wrong option stays alive beside the right one; every other is struck with its reason */
+      if (rung3) { for (var q = 0; q < alive.length; q++) if (!e.options[alive[q]][0]) { keep = alive[q]; break; } }
+      var box = el("div", { cls: "opts", role: "group", "aria-label": "Next steps" });
+      ord.forEach(function (i) {
+        var o = e.options[i], isR = s.s3.ruled.indexOf(i) >= 0, isRight = s.s3.done && o[0];
+        var struck = rung3 && !o[0] && !isR && i !== keep;
+        var cls = "choice" + (isRight ? " right" : isR ? " ruled" : struck ? " struck" : "");
+        var lead = isRight ? "\u2713 " : isR ? "\u2717 Ruled out: " : struck ? "Ruled out by the hint: " : "";
+        var b = el("button", { cls: cls, type: "button", "data-opt": i }, [lead + o[1]]);
+        if ((isR && (rung3 || s.s3.done)) || struck || isRight) b.appendChild(el("span", { cls: "why", text: o[2] }));
+        if (isR || struck || s.s3.done) b.setAttribute("aria-disabled", "true");
+        b.addEventListener("click", function () {
+          if (s.s3.done || isR || struck) return;
+          if (o[0]) s.s3.done = true; else { s.s3.ruled.push(i); s.att[3]++; }
+          save(); drawList(); drawReader(); focusStep(3);
+        });
+        box.appendChild(b);
+      });
+      s3.appendChild(box);
+      if (!s.s3.done && s.s3.ruled.length) s3.appendChild(el("p", { cls: "msg bad", text: "Not that one. Try another." }));
+      if (!s.s3.done) { var hb3 = hintBox(s.att[3], HINT3[e.kind], null); if (hb3) s3.appendChild(hb3); }
+    }
+    wrap.appendChild(s3);
+
+    var rs = el("button", { cls: "btn ghost", type: "button", text: "Start this email again" });
+    rs.addEventListener("click", function () { store.emails[e.id] = fresh(); store.emails[e.id].opened = true; save(); drawList(); drawReader(); });
+    wrap.appendChild(rs);
+    return wrap;
+  }
+
+  function focusStep(n) { var t = document.getElementById("step" + n); if (t) { var b = t.querySelector("button:not([aria-disabled])"); if (b) b.focus(); } }
+
+  function toggle(e, id) {
+    var s = st(e.id), f = s.s2.flag, k = f.indexOf(id);
+    if (k >= 0) f.splice(k, 1); else f.push(id);
+    save(); drawReader();
+    var n = document.querySelector('.spot[data-spot="' + id + '"]'); if (n) n.focus();
+  }
+  function checkFlags(e) {
+    var s = st(e.id), map = spotsOf(e), signs = signsOf(e);
+    if (!s.s2.flag.length) { s.s2.empty = true; save(); drawReader(); focusStep(2); return; }
+    s.s2.empty = false;
+    var wrong = 0;
+    s.s2.flag.forEach(function (id) {
+      var c = map[id][0];
+      if (c === "sign") { if (s.s2.found.indexOf(id) < 0) s.s2.found.push(id); }
+      else if (c === "ok") { if (s.s2.fair.indexOf(id) < 0) s.s2.fair.push(id); }
+      else { if (s.s2.ruled.indexOf(id) < 0) s.s2.ruled.push(id); wrong++; }
+    });
+    s.s2.flag = [];
+    var missing = signs.filter(function (id) { return s.s2.found.indexOf(id) < 0; }).length;
+    if (signs.length && !missing) s.s2.done = true;
+    else s.att[2]++;
+    save(); drawList(); drawReader(); focusStep(s.s2.done ? 3 : 2);
+  }
+  function noSigns(e) {
+    var s = st(e.id);
+    if (s.s2.none) return;
+    if (!signsOf(e).length) { s.s2.flag = []; s.s2.done = true; }
+    else { s.s2.none = true; s.att[2]++; }
+    save(); drawList(); drawReader(); focusStep(s.s2.done ? 3 : 2);
+  }
+
+  document.getElementById("resetAll").addEventListener("click", function () {
+    if (!confirm("Start the whole inbox again? Every email goes back to unsorted.")) return;
+    store = { cur: store.cur, emails: {} }; save(); drawList(); drawReader();
+  });
+
+  if (!store.cur) store.cur = EMAILS[0].id;
+  st(store.cur).opened = true; save();
+  drawList(); drawReader();
+  window.__phish = { emails: EMAILS, spotsOf: spotsOf, signsOf: signsOf, order: order, state: function () { return store; } };   /* read-only handles for verify/ */
+})();
+</script>
+</body>
+</html>

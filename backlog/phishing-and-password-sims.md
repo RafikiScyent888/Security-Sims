@@ -1,10 +1,10 @@
-# Planned: two new Security+ sims (not built)
+# Two new Security+ sims: the plan (built 20 December 2026)
 
 Stored 16 December 2026 at the owner's request. The owner: "These are two new sims for the security exam of V7 that some students
 are seeing and they might carry over to V8." Then: "Store these in the security sims."
 
-**Status: planned, talked through, not built.** Nothing is on the dashboard and nothing is live. They are the **first things built**
-when the owner says build.
+**Status: built, 20 December 2026** (the owner: "Build those two security sims now"): `phishing-emails.html` and
+`password-policy.html`, on the dashboard. How they were built and checked is in CLAUDE.md; this note stays as the plan they were built to.
 
 **The order when the owner says build:**
 

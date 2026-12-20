@@ -6,9 +6,10 @@ objectives doc (SY0-701); the dashboard calls it "Security+ (SY0-701)", as every
 
 ## What this is
 
-A static dashboard (`index.html`) of 10 Security+ performance-based practice labs, each its own HTML page (Network Threat Analysis in
+A static dashboard (`index.html`) of 12 Security+ performance-based practice labs, each its own HTML page (Network Threat Analysis in
 its own folder with its picture and answer key). `sim-common.js` draws the "Back to Dashboard" bar; `cwp-easier-reading.js` is the
-program's Easier reading button (shared key `cwp-easier-reading`). `backlog/` holds a parked sim (talk it out before building).
+program's Easier reading button (shared key `cwp-easier-reading`). `backlog/` holds a parked sim (talk it out before building) and the
+plan the two December 2026 sims were built to (`backlog/phishing-and-password-sims.md`).
 GitHub Pages serves `main`.
 
 ## AAA contrast, footer, phone layouts and fixes (13 December 2026)
@@ -54,3 +55,68 @@ results (the page as it was crashes: caught), a correct board scores 9/9, one wr
   `covers.mjs` also finds anything under the page's own layers pinned at the top (a sticky header, a fixed button) as the page opens.
   Each was calibrated with planted faults (see Core-1-Sims' CLAUDE.md). Every page here passed the new versions on 13 December 2026
   (all 11 pages, as they open and after every press).
+
+## Identify the Phishing Emails and Password Policy Enforcement (20 December 2026)
+
+The owner, 16 December 2026: two new sims "for the security exam of V7 that some students are seeing and they might carry over to V8",
+talked through first (every decision is in `backlog/phishing-and-password-sims.md`), then "Build those two security sims now". Built
+from the Security+ V7 section of the owner's objectives doc, read 20 December 2026 (threat vectors: message-based and social
+engineering; malicious activity: password attacks; identity and access management; security awareness: phishing training, anomalous
+behavior recognition, user guidance, reporting), and from CompTIA's public SY0-701 objectives for what the doc's summary doesn't name:
+email security (SPF, DKIM, DMARC) and password best practices (length, complexity, reuse, expiration, age). Public sources searched
+first: CompTIA, the FBI's IC3 notice on gift card business email compromise, police and vendor guidance, Microsoft's documentation of
+the Authentication-Results header. No exam dump material, nothing copied from an exam. No 3D models (the owner). Both on the dashboard
+(12 sims now).
+
+**Identify the Phishing Emails** (`phishing-emails.html`, `data/phishing-emails.js`). The student is Jordan Avery, office coordinator
+at Larkspur Freight Co., and the target. 17 emails: 11 gift card scams (a free webmail address, a typosquatted domain, a hyphenated
+look-alike, a look-alike in another alphabet seen only as `xn--` in the headers, our exact address forged with SPF fail, no DKIM and
+DMARC fail, a Reply-To to webmail, the CFO's real mailbox taken over (every check passes; the Reply-To and a sign-in from outside our
+network give it away), HR on an outside domain with a link, the CEO's assistant impersonated, our domain as a label in front of someone
+else's, a faked reply thread, webmail with SPF softfail) and 6 real ones (urgent but genuine, and HR mail sent for us by PeopleHub
+with our DKIM key, whose Return-Path isn't ours). The brief carries every fact the emails turn on (our servers and network, DMARC at
+`p=none`, PeopleHub, the purchasing rule, Diane's trip, how to report and verify). Every domain ends in `.example` and every IP is in
+the documentation ranges, so nothing points at a real company.
+- Three steps per email. **Step 1:** real or phishing. **Step 2:** click every warning sign in the summary, the full headers and the
+  message (every line and sentence can be clicked, so clickability gives nothing away); a sign turns green, a fair point blue (allowed,
+  not required: an SPF pass for a look-alike domain), a wrong pick red with its reason; a real email is solved by "There are no warning
+  signs". **Step 3:** six next steps, one right, five near misses, each with its why.
+- Unlimited tries. A wrong pick turns red, is marked three ways (colour, an inset rule or dashed edge, the words) and stays red until the
+  step is solved or the email started again. Hints from the third wrong try: where to look, then the principle, then the field narrowed
+  (step 2: how many signs are left in the summary, the headers and the message; step 3: every ruled-out option shows its reason). No
+  rung says the answer. A solved email shows what gave it away. Kept in `secsims:phishing-emails:v1`; all 17 sorted marks the sim done.
+
+**Password Policy Enforcement** (`password-policy.html`, `data/password-rules.js`, `data/password-lists.js`). Eleven lists of 24
+passwords (six, plus the standing five), each list one Larkspur employee with a brief of personal details (partner, children, pets,
+birthday, street, hometown), a minimum length that fits the account (12, 14 for Finance and HR, 15 for IT, 16 for a manager with admin
+rights) and their last five passwords. Graded to CompTIA's objectives, not NIST's newer guidance (the owner). For each password the
+student ticks every rule it meets (nine: length, the four character types, not a dictionary word or common password even with symbols
+swapped in, no keyboard pattern or sequence, no personal information, not a previous password even with only its numbers changed) and
+says strong or weak. A wrong box turns red, stays red until the password is solved or started again, and explains why (the owner).
+Expiration and minimum age are on each policy and explained there (they set when a password changes, not which). Hints from the third
+wrong check. Every list holds every type: four strong random passwords, a passphrase, one password failing each rule and nothing else,
+and ten everyday weak ones. `data/password-rules.js` is the one set of rules for the page, the builder and the checks.
+- `node tools/make-password-lists.mjs` makes `data/password-lists.js` again (fixed seeds: the same lists every time). It checks each
+  password against the rules and remakes any that aren't exactly their type.
+
+**Checks** (in `verify/all.sh`, each calibrated with planted faults):
+- `phishdata.mjs` (9 plants): 17 emails, 11 and 6; six next steps with one right; every sign has its own why; every named spot exists;
+  the fault is really in each email (a real one authenticates as ours from our servers and network; a phishing one shows something a
+  student can find, and that spot is marked a sign or fair); no hint names the answer; the brief gives every fact the emails rely on.
+- `phishdrive.mjs` (8 plants): the whole inbox in a browser: red stays red, steps locked until the one before is right (no clickable
+  options inside a locked step: a plant drawing them there first got through and closed the gap), the hint rungs on the 3rd, 4th and
+  5th wrong try, step 2 not solved with a sign missing, keyboard flagging, a reload part way, starting an email again, the dashboard's
+  completed mark, the reader in view on a phone.
+- `pwdata.mjs` (8 plants): every password is exactly its type under the rules; every list has every type; previous passwords met the
+  policy; every personal token is in the brief, at least four characters and not itself a dictionary word; every explanation says "Not
+  met" exactly when a rule fails. `pwdrive.mjs` (7 plants): list 1 solved through the page, red boxes kept red after fixing, the
+  strong-or-weak choice graded, the rungs, a reload, changing lists, starting a password again, completion, phone width.
+- `simstates.mjs` (plant: the red lightened, caught): AAA in 56 coloured states the other sweeps never reach, desk and phone, Easier
+  reading off and on. Found and fixed: on a phone a long address in step 2's feedback ran past its card (now wraps), and a spot's
+  outline drew onto the header label beside it (now a border inside the spot).
+- Plus `aaa-focus.mjs` and `outside.mjs` (from the program's quick-wins pass) on the two pages.
+- **`aaa-detail.mjs` corrected, 20 December 2026:** a full-page capture puts every scroll box back at its start (Chromium), so text in a
+  scrolled box was measured against another picture's ground (the inbox scrolled to a focused email read 1.00:1 where nothing is wrong).
+  It now puts the boxes back at their start before measuring. Calibrated: a faint date line planted in the inbox is still caught (2.06
+  and 2.54:1), and every other page measures the same as before. CySA, Core 1, Core 2 and Network Sims carry the old copy.
+
