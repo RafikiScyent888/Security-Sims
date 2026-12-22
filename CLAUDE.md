@@ -118,5 +118,17 @@ and ten everyday weak ones. `data/password-rules.js` is the one set of rules for
 - **`aaa-detail.mjs` corrected, 20 December 2026:** a full-page capture puts every scroll box back at its start (Chromium), so text in a
   scrolled box was measured against another picture's ground (the inbox scrolled to a focused email read 1.00:1 where nothing is wrong).
   It now puts the boxes back at their start before measuring. Calibrated: a faint date line planted in the inbox is still caught (2.06
-  and 2.54:1), and every other page measures the same as before. CySA, Core 1, Core 2 and Network Sims carry the old copy.
+  and 2.54:1), and every other page measures the same as before. Since 22 December 2026 all five sim repos carry the same copy (below).
 
+## The checkers brought up to date (22 December 2026)
+
+The owner: "Do the small fixes". `verify/aaa-detail.mjs`, `footcheck.mjs` and `overlap.mjs` are now the program's latest copies (the
+ones the accreditation's last nine sites were gated with, 20 December 2026), the same in all five sim repos. What they add here:
+- `aaa-detail.mjs` puts every scroll box back at its start before measuring (a full-page capture does that, so text in a scrolled
+  box was measured against another picture's ground), scrolls with `behavior: 'instant'`, measures a layer pinned in the lower half
+  of the window (a toast, a floating bar) in a capture of the window, where the student sees it, and trims a line covered along its
+  top or bottom edge to the rows left showing.
+- `footcheck.mjs` scrolls to the footer instantly, takes `--before=SELECTOR` and `--any-width`, and serves `.htm` pages.
+- `overlap.mjs` skips screen-reader-only text (a 1px box clipped to nothing) and tests only the part of a line its scrolling boxes show.
+Calibrated here: a page with a faint line planted in a scrolled box and a faint toast pinned low is caught; the full `verify/all.sh`
+passes on a clean export.

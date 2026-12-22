@@ -5,7 +5,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const args = process.argv.slice(2); const ROOT = args[0], PAGE = args[1], VP = args[2] && !args[2].startsWith('--') ? args[2] : 'both';
 const jo = args.indexOf('--json'), JOUT = jo >= 0 ? args[jo + 1] : null;
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.gif': 'image/gif', '.webp': 'image/webp' };
+const T = { '.html': 'text/html', '.htm': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.gif': 'image/gif', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const rel = decodeURIComponent(q.url.split('?')[0].split('#')[0]).slice(1) || 'index.html'; const f = path.join(ROOT, rel); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f).toLowerCase()] || 'application/octet-stream' }); r.end(e ? '' : b); }); }).listen(0);
 const base = 'http://127.0.0.1:' + srv.address().port + '/';
 const pw = await import('/opt/node22/lib/node_modules/playwright/index.mjs'); const { chromium } = pw.default || pw;
@@ -15,7 +15,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 
 export async function measure(p) {
-  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(80);
+  await p.evaluate(() => scrollTo({ top: 0, left: 0, behavior: 'instant' })); await p.waitForTimeout(80);   /* instant: a smooth-scrolling page was still moving (20 Dec 2026) */
   /* a full-page capture puts every scroll box back at its start (Chromium), so text measured with a box scrolled was matched against
      the ground of a different picture: the boxes go back to their start first, as the capture will put them. Added 20 Dec 2026 (the
      phishing inbox scrolled to a focused email read 1.00:1 where no student sees anything wrong). */
@@ -38,6 +38,15 @@ export async function measure(p) {
       const m = s.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0; if (al < 0.25 && !/blur/.test(s.backdropFilter || '')) continue; const z = parseInt(s.zIndex) || 0; if (z >= bdz) { bdz = z; bd = e; } }
     const overBd = el => { if (bd.contains(el)) return true; for (let a = el; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.position !== 'static' && (parseInt(s.zIndex) || 0) > bdz) return true; } return false; };
     const sel = el => { const part = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''); return [el.parentElement && el.parentElement !== document.body ? part(el.parentElement) : '', part(el)].filter(Boolean).join(' > '); };
+    /* a layer pinned in the lower half of the window (a toast, a floating bar) is drawn by a full-page capture at the foot of the whole page,
+       over whatever ends it, not where the student sees it. Such layers are hidden for the full-page capture and their own text measured
+       in a capture of the window. Added 14 Dec 2026 (Windows-Linux Commands' "Shuffled" toast drawn over the footer's disclaimer). */
+    for (const e of document.querySelectorAll('[data-aaa-lowfix]')) e.removeAttribute('data-aaa-lowfix');
+    for (const e of document.querySelectorAll('body *')) { const s = getComputedStyle(e); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+      if (e.parentElement && e.parentElement.closest('[data-aaa-lowfix]')) continue;
+      const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.top < innerHeight / 2 || r.top >= innerHeight) continue;
+      if (Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) >= 0.9 * innerWidth * innerHeight) continue;
+      e.setAttribute('data-aaa-lowfix', '1'); }
     while ((t = w.nextNode())) { if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el || el.closest('canvas,script,style,noscript,svg title')) continue; if (modal && !modal.contains(el)) continue;
       if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) continue;
       const cs = getComputedStyle(el); const r = document.createRange(); r.selectNodeContents(t); let op = 1; for (let a = el; a && a.nodeType === 1; a = a.parentElement) op *= parseFloat(getComputedStyle(a).opacity);
@@ -52,30 +61,44 @@ export async function measure(p) {
            dims the page behind a dialog. Only for lines inside the window as it stands at the top. Added 13 Dec 2026. */
         { const cy = (b.top + b.bottom) / 2;
           if (bd && cy >= innerHeight && !overBd(el)) continue;
-          const coverAt = cx => { if (!(cx > 0 && cy > 0 && cx < innerWidth && cy < innerHeight)) return null; const hit = document.elementFromPoint(cx, cy);
+          const coverAt = (cx, yy = cy) => { if (!(cx > 0 && yy > 0 && cx < innerWidth && yy < innerHeight)) return null; const hit = document.elementFromPoint(cx, yy);
             if (!hit || hit === el || el.contains(hit) || hit.contains(el)) return null;
-            for (let h = hit; h && !h.contains(el); h = h.parentElement) { const hs = getComputedStyle(h); const m = hs.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0;
+            /* the outermost opaque layer over the point, not the first one: a list item inside a floating window would leave the window's own
+               border and padding in the sample (13 Dec 2026, Core 2 Sims' Port Forwarding results) */
+            let best = null; for (let h = hit; h && !h.contains(el); h = h.parentElement) { const hs = getComputedStyle(h); const m = hs.backgroundColor.match(/[\d.]+/g); const al = m ? (m.length > 3 ? +m[3] : 1) : 0;
               const r2 = h.getBoundingClientRect(); const wide = hs.position === 'fixed' && Math.max(0, Math.min(r2.right, innerWidth) - Math.max(r2.left, 0)) * Math.max(0, Math.min(r2.bottom, innerHeight) - Math.max(r2.top, 0)) >= 0.9 * innerWidth * innerHeight;
-              if (al >= 0.5 || (hs.backgroundImage && hs.backgroundImage !== 'none') || /^(IMG|CANVAS|VIDEO|SVG)$/i.test(h.tagName) || (wide && (al >= 0.25 || /blur/.test(hs.backdropFilter || '')))) return r2; }
-            return null; };
+              if (al >= 0.5 || (hs.backgroundImage && hs.backgroundImage !== 'none') || /^(IMG|CANVAS|VIDEO|SVG)$/i.test(h.tagName) || (wide && (al >= 0.25 || /blur/.test(hs.backdropFilter || '')))) best = r2; }
+            return best; };
           /* covered in the middle: the line is hidden; covered only at one end (a panel over its start or its end): measure the part left showing */
           if (coverAt((l + rr) / 2)) continue;
           const cl = coverAt(l + 2); if (cl) l = Math.max(l, cl.right + 1);
           const cr = coverAt(rr - 2); if (cr) rr = Math.min(rr, cr.left - 1);
-          if (rr - l < 6) continue; }
+          if (rr - l < 6) continue;
+          /* and covered only along its top or bottom edge (a floating window's border over a pixel row of the line box): the rows left
+             showing. Added 13 Dec 2026 (Core 2 Sims' Port Forwarding results window over a label's top row). */
+          const ct = coverAt((l + rr) / 2, tp + 0.5); if (ct) tp = Math.max(tp, ct.bottom + 1);
+          const cb = coverAt((l + rr) / 2, bt - 0.5); if (cb) bt = Math.min(bt, cb.top - 1);
+          if (bt - tp < 3) continue; }
         const inSvg = !!el.closest('svg'); let col = cs.color;
         if (inSvg && /^rgba?\(/.test(cs.fill)) col = cs.fill;
         const tf = cs.webkitTextFillColor; if (!inSvg && tf && /^rgba?\(/.test(tf) && tf !== cs.color) col = tf;
         let clipText = false; for (let a = el; a && a.nodeType === 1; a = a.parentElement) { const s = getComputedStyle(a); if (s.backgroundClip === 'text' || s.webkitBackgroundClip === 'text') { clipText = true; break; } }
         let M = new DOMMatrix(), hidden = false; for (let a = el; a && a.nodeType === 1; a = a.parentElement) { const s = getComputedStyle(a); if (s.transform && s.transform !== 'none') M = new DOMMatrix(s.transform).multiply(M); if (s.backfaceVisibility === 'hidden') hidden = true; }
         if (hidden && M.m33 < 0) continue;
-        out.push({ t: t.textContent.trim().slice(0, 50), c: col, op, s: parseFloat(cs.fontSize), b: parseInt(cs.fontWeight) >= 700, x: l + scrollX, y: tp + scrollY, w: rr - l, h: bt - tp, sel: sel(el), grad: clipText }); } }
+        out.push({ t: t.textContent.trim().slice(0, 50), c: col, op, s: parseFloat(cs.fontSize), b: parseInt(cs.fontWeight) >= 700, x: l + scrollX, y: tp + scrollY, w: rr - l, h: bt - tp, sel: sel(el), grad: clipText, lf: !!el.closest('[data-aaa-lowfix]') }); } }
     return out; });
   const hide = await p.addStyleTag({ content: '*{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;-webkit-text-stroke:0!important} svg text,svg tspan,svg textPath{fill:transparent!important;stroke:transparent!important}' });
+  const anyLow = runs.some(r => r.lf);
+  const hideLow = anyLow ? await p.addStyleTag({ content: '[data-aaa-lowfix]{visibility:hidden!important}' }) : null;
   const png = (await p.screenshot({ fullPage: true, timeout: 60000 })).toString('base64');
+  if (hideLow) await hideLow.evaluate(n => n.remove());
+  const vpng = anyLow ? (await p.screenshot({ timeout: 60000 })).toString('base64') : null;
   await hide.evaluate(n => n.remove());
-  const grounds = await p.evaluate(async ({ png, runs }) => { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  await p.evaluate(() => { for (const e of document.querySelectorAll('[data-aaa-lowfix]')) e.removeAttribute('data-aaa-lowfix'); }).catch(() => {});
+  const sample = (png, runs) => p.evaluate(async ({ png, runs }) => { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     return runs.map(r => { const x0 = Math.max(0, Math.round(r.x)), y0 = Math.max(0, Math.round(r.y)), x1 = Math.floor(r.x) + Math.floor(r.w), y1 = Math.floor(r.y) + Math.floor(r.h); if (x0 >= im.width || y0 >= im.height) return []; const d = g.getImageData(x0, y0, Math.max(1, Math.min(x1 - x0, im.width - x0)), Math.max(1, Math.min(y1 - y0, im.height - y0))).data; const px = []; for (let i = 0; i < d.length; i += 16) px.push([d[i], d[i + 1], d[i + 2]]); return px; }); }, { png, runs });
+  const gFull = await sample(png, runs.filter(r => !r.lf)), gLow = anyLow ? await sample(vpng, runs.filter(r => r.lf)) : [];
+  let iF = 0, iL = 0; const grounds = runs.map(r => r.lf ? gLow[iL++] : gFull[iF++]);
   const bad = [];
   runs.forEach((r, i) => { const m = r.c.match(/\d+(\.\d+)?/g); if (!m) return; const fg = m.map(Number).slice(0, 3); const need = (r.s >= 24 || (r.b && r.s >= 18.66)) ? 4.5 : 7; const al = (/rgba/.test(r.c) && m[3] != null ? parseFloat(m[3]) : 1) * (r.op == null ? 1 : r.op);
     let worst = 99, wq = null; for (const q of grounds[i]) { const eff = fg.map((v, k) => al * v + (1 - al) * q[k]); const x = ratio(eff, q); if (x < worst) { worst = x; wq = q; } }
