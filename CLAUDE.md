@@ -132,3 +132,11 @@ ones the accreditation's last nine sites were gated with, 20 December 2026), the
 - `overlap.mjs` skips screen-reader-only text (a 1px box clipped to nothing) and tests only the part of a line its scrolling boxes show.
 Calibrated here: a page with a faint line planted in a scrolled box and a faint toast pinned low is caught; the full `verify/all.sh`
 passes on a clean export.
+
+**A line's corner under a floating window (23 December 2026).** `aaa-detail.mjs` probed a line for a covering layer only at its middle
+and its two ends, so a floating window whose corner sat over a line's corner went unseen, and the window's edge was measured as the
+line's ground (Core 2 Sims' Port Forwarding: "Select Encryption Type:" measured black on the results window's blue edge, 2.43:1, in
+the runs where the shuffled answers made the window end over the label; a student sees the label's uncovered part, black on white).
+It now finds every opaque layer over any part of a line, along its top, middle and bottom rows, and leaves those pixels out of the
+sample. Calibrated: a dark line under a window's corner passes (the old checker raised the same false alarm) and a faint line there is
+still caught; the faint line in a scrolled box and the faint toast are still caught.
